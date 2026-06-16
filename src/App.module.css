@@ -7,6 +7,21 @@
 }
 .app h1 {
   color: #1e2761;
+  margin: 0;
+}
+.header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.cartLabel {
+  margin-left: auto;
+  background-color: #1e2761;
+  color: #fff;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
 }
 .grid {
   display: grid;

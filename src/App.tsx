@@ -2,11 +2,26 @@ import { useEffect, useState } from 'react';
 import styles from './App.module.css';
 import { fetchProducts } from './api';
 import type { Product } from './types';
+import ProductCard from './components/ProductCard';
 
 export default function App() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [cart, setCart] = useState<Record<number, number>>({});
+
+  const totalItems = Object.values(cart).reduce((sum, qty) => sum + qty, 0);
+
+  function addToCart(product: Product) {
+    setCart(prev => ({ ...prev, [product.id]: (prev[product.id] ?? 0) + 1 }));
+  }
+
+  function removeFromCart(product: Product) {
+    setCart(prev => {
+      const { [product.id]: _, ...rest } = prev;
+      return rest;
+    });
+  }
 
   useEffect(() => {
     fetchProducts()
@@ -17,7 +32,14 @@ export default function App() {
 
   return (
     <main className={styles.app}>
-      <h1>Catalogo Streaming</h1>
+      <div className={styles.header}>
+        <h1>Catalogo Streaming</h1>
+        {totalItems > 0 && (
+          <span className={styles.cartLabel}>
+            Carrello: <strong>{totalItems}</strong> {totalItems === 1 ? 'articolo' : 'articoli'}
+          </span>
+        )}
+      </div>
 
       {loading && <p>Caricamento…</p>}
       {error && (
@@ -27,20 +49,15 @@ export default function App() {
         </p>
       )}
 
-      {/*
-        TODO (Lab 4 · Parte B): crea src/components/ProductCard.tsx con Claude Code,
-        poi SOSTITUISCI questa griglia "grezza" con:
-            {products.map((p) => (
-              <ProductCard key={p.id} product={p} onAddToCart={...} />
-            ))}
-      */}
       <div className={styles.grid}>
         {products.map((p) => (
-          <div key={p.id} className={styles.card}>
-            <strong>{p.name}</strong>
-            <span>{p.price.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' })}</span>
-            {p.category && <small>{p.category}</small>}
-          </div>
+          <ProductCard
+            key={p.id}
+            product={p}
+            quantity={cart[p.id] ?? 0}
+            onAddToCart={addToCart}
+            onRemoveFromCart={removeFromCart}
+          />
         ))}
       </div>
     </main>
